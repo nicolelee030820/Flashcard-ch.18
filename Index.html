@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>みんなの日本語 第18課 · 暗記カード</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Noto Sans', system-ui, -apple-system, sans-serif;
+            background: #121212;  /* dark background as requested */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .card {
+            max-width: 720px;
+            width: 100%;
+            background: #1e1e1e;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 0 1px #333;
+            padding: 28px 24px;
+            color: #f0f0f0;
+        }
+
+        .title-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .title-bar h1 {
+            font-size: 1.7rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            background: linear-gradient(145deg, #ffb347, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border-left: 4px solid #ff9800;
+            padding-left: 16px;
+        }
+
+        .toggle-btn {
+            background: #2a2a2a;
+            border: 1px solid #555;
+            color: #ccc;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+        }
+
+        .toggle-btn:hover {
+            background: #3a3a3a;
+            border-color: #ff9800;
+            color: white;
+        }
+
+        /* main flashcard area */
+        .flashcard {
+            background: #262626;
+            border-radius: 36px;
+            padding: 32px 24px;
+            margin-bottom: 30px;
+            border: 1px solid #444;
+            box-shadow: inset 0 2px 3px rgba(0,0,0,0.6), 0 8px 15px rgba(0,0,0,0.6);
+        }
+
+        .direction {
+            font-size: 1rem;
+            color: #bbb;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 300;
+        }
+
+        .question {
+            font-size: 3.2rem;
+            font-weight: 500;
+            line-height: 1.2;
+            margin: 20px 0 30px 0;
+            text-align: center;
+            word-break: break-word;
+            color: #fff;
+            text-shadow: 0 2px 5px #000;
+        }
+
+        /* answer section (hidden initially) */
+        .answer-container {
+            background: #1f2a2f;
+            border-radius: 24px;
+            padding: 22px;
+            margin: 24px 0 16px 0;
+            border-left: 8px solid #ff9800;
+            box-shadow: inset 0 1px 4px #00000055;
+        }
+
+        .answer-meaning {
+            font-size: 2rem;
+            color: #ffd966;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #777;
+            padding-bottom: 8px;
+        }
+
+        .sample-box {
+            background: #182229;
+            border-radius: 18px;
+            padding: 18px;
+            margin: 15px 0 5px;
+        }
+
+        .sample-jp {
+            font-size: 1.5rem;
+            color: #b3e5fc;
+            margin-bottom: 6px;
+        }
+
+        .sample-en {
+            font-size: 1.1rem;
+            color: #ccc;
+            font-style: italic;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* difficulty buttons */
+        .difficulty-row {
+            display: flex;
+            justify-content: space-around;
+            gap: 12px;
+            margin: 16px 0 8px;
+            flex-wrap: wrap;
+        }
+
+        .diff-btn {
+            flex: 1 1 110px;
+            background: #2a2a2a;
+            border: none;
+            border-radius: 60px;
+            padding: 14px 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #eee;
+            box-shadow: 0 5px 0 #0f0f0f;
+            cursor: pointer;
+            transition: 0.08s linear;
+            border: 1px solid #4e4e4e;
+        }
+
+        .diff-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #0f0f0f;
+        }
+
+        .hard {
+            background: #b71c1c;
+            border-color: #f05545;
+        }
+        .notsure {
+            background: #b06d0e;
+            border-color: #ffb74d;
+        }
+        .easy {
+            background: #1e5f1e;
+            border-color: #81c784;
+        }
+
+        .view-answer-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 60px;
+            background: #37474f;
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin: 8px 0 4px;
+            border-bottom: 4px solid #102027;
+        }
+
+        .view-answer-btn:hover {
+            background: #4b636c;
+        }
+
+        /* progress / counters */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            border-top: 1px dashed #3b3b3b;
+            padding-top: 18px;
+        }
+
+        .word-count {
+            background: #2d2d2d;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 400;
+        }
+
+        /* SRS intervals as requested:
+           むずかしい → 3 words later
+           ちょっと不安 → 7 words later
+           簡単 → 25 words later
+        */
+    </style>
+</head>
+<body>
+<div class="card" id="app">
+    <!-- title on top -->
+    <div class="title-bar">
+        <h1>📘 第18課 · ボキャブラリー</h1>
+        <button class="toggle-btn" id="directionToggle">🔁 日本語→English</button>
+    </div>
+
+    <!-- main flashcard area -->
+    <div class="flashcard">
+        <div class="direction" id="directionLabel">日本語 → English</div>
+        <div class="question" id="questionField">...</div>
+
+        <!-- answer part (hidden until "View Answer") -->
+        <div id="answerReveal" class="hidden">
+            <div class="answer-container">
+                <div class="answer-meaning" id="answerMeaning"> </div>
+                <div class="sample-box">
+                    <div class="sample-jp" id="sampleJp"> </div>
+                    <div class="sample-en" id="sampleEn"> </div>
+                </div>
+            </div>
+
+            <!-- three difficulty options -->
+            <div class="difficulty-row">
+                <button class="diff-btn hard" id="hardBtn">💢 むずかしい</button>
+                <button class="diff-btn notsure" id="notsureBtn">😐 ちょっと不安</button>
+                <button class="diff-btn easy" id="easyBtn">🌟 簡単</button>
+            </div>
+        </div>
+
+        <!-- view answer button (shown when answer hidden) -->
+        <button class="view-answer-btn" id="viewAnswerBtn">👁 答えを見る</button>
+    </div>
+
+    <!-- simple counter -->
+    <div class="stats">
+        <span class="word-count" id="wordCounter">単語: 0 / 20</span>
+        <span>🔄 間隔: むず=3 / 不安=7 / 簡単=25</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- Minna no Nihongo ch18 vocabulary (20 items) -----
+        const vocabData = [
+            { jp: "歌う", en: "sing", sampleJp: "カラオケで歌うのが好きです。", sampleEn: "I like singing at karaoke." },
+            { jp: "弾く", en: "play (instrument)", sampleJp: "彼はピアノを弾きます。", sampleEn: "He plays the piano." },
+            { jp: "旅行", en: "travel", sampleJp: "夏休みに京都へ旅行します。", sampleEn: "I will travel to Kyoto during summer break." },
+            { jp: "写真", en: "photograph", sampleJp: "この写真は富士山です。", sampleEn: "This photo is Mt. Fuji." },
+            { jp: "メール", en: "email", sampleJp: "先生にメールを送りました。", sampleEn: "I sent an email to the teacher." },
+            { jp: "荷物", en: "luggage", sampleJp: "荷物が重すぎます。", sampleEn: "The luggage is too heavy." },
+            { jp: "運転", en: "driving", sampleJp: "父はトラックを運転します。", sampleEn: "My father drives a truck." },
+            { jp: "洗濯", en: "laundry", sampleJp: "日曜日に洗濯をします。", sampleEn: "I do laundry on Sundays." },
+            { jp: "掃除", en: "cleaning", sampleJp: "部屋を掃除してください。", sampleEn: "Please clean the room." },
+            { jp: "料理", en: "cooking", sampleJp: "母は料理が上手です。", sampleEn: "My mother is good at cooking." },
+            { jp: "できる", en: "can do", sampleJp: "日本語が少しできます。", sampleEn: "I can do a little Japanese." },
+            { jp: "洗う", en: "wash", sampleJp: "毎朝顔を洗います。", sampleEn: "I wash my face every morning." },
+            { jp: "吸う", en: "smoke (inhale)", sampleJp: "ここでタバコを吸わないでください。", sampleEn: "Please don't smoke here." },
+            { jp: "入院", en: "hospitalization", sampleJp: "祖父が入院しています。", sampleEn: "My grandfather is in the hospital." },
+            { jp: "病気", en: "illness", sampleJp: "病気で会社を休みました。", sampleEn: "I missed work due to illness." },
+            { jp: "直す", en: "fix, repair", sampleJp: "パソコンを直してもらいました。", sampleEn: "I had my computer repaired." },
+            { jp: "住む", en: "live (reside)", sampleJp: "大阪に住んでいます。", sampleEn: "I live in Osaka." },
+            { jp: "飲む", en: "drink", sampleJp: "コーヒーを飲みませんか。", sampleEn: "Would you like to drink coffee?" },
+            { jp: "会う", en: "meet", sampleJp: "友達に会います。", sampleEn: "I'll meet a friend." },
+            { jp: "寝坊", en: "oversleep", sampleJp: "寝坊して遅刻しました。", sampleEn: "I overslept and was late." }
+        ];
+
+        // ----- SRS queue logic -----
+        class SRSQueue {
+            constructor(initialIndices) {
+                // queue stores objects: { idx, duePosition }  (duePosition: remaining cards until show)
+                this.queue = initialIndices.map(idx => ({ idx, due: 0 })); // due 0 means ready now
+                this.currentIndex = 0;  // index in queue for current card
+            }
+
+            // get current card object (or null if empty)
+            current() {
+                if (this.queue.length === 0) return null;
+                return this.queue[this.currentIndex];
+            }
+
+            // move to next card (skip any that aren't due=0, but we maintain only due=0 at front by reorganizing)
+            // after answering, we remove current and reinsert with new due, then advance.
+            advance() {
+                if (this.queue.length === 0) return;
+                // simply increment pointer, if it goes beyond, wrap? better: shift to next due=0, but our design: after answering we remove & push later.
+                // We'll handle separately: after answering, we call .removeAndReschedule(delay).
+                // then we set currentIndex to 0 (next due=0) if queue exists.
+            }
+
+            // Remove current item and reinsert with given delay (due = delay-1 so it counts down)
+            rescheduleCurrent(delayCards) {
+                if (this.queue.length === 0) return;
+                // remove current item
+                const [currentItem] = this.queue.splice(this.currentIndex, 1);
+                // set due count: if delay is 3, card will be due after 3 cards: meaning it will be shown again after 3 correct views.
+                // We'll implement as a counter that decreases each time we pass a card.
+                // we push it to the end with due = delayCards   (it will count down each time we pop?)
+                // simpler: store due as number of cards to skip. we'll have a master next() that decrements all due, and pick first due===0.
+                // better approach (clean): keep queue as array, each with `due` (cards left to wait). each time we advance, reduce all due by 1, then find first with due<=0.
+                // but we need to preserve order: we can just push rescheduled items to the end with due = delayCards.
+                // and we'll always take the first element. If first element due > 0, we move it to end? That would distort intervals.
+                // I'll implement standard SRS: queue is list of {idx, due}. at each step we look at queue[0]. if due>0, we decrement all? no, that doesn't match.
+                // Instead easier: I'll use a "skip counter" per card: due means number of times we skip it. each time we draw a card, if due>0 we decrement and put it back at end, and take next.
+                // but that would cause random order? But we want random anyway. so:
+                // Maintain a circular list: each time we need the next card, we look at the first element:
+                //   - if first.due === 0 -> that's the card.
+                //   - else -> decrement first.due by 1, move it to back, then check new first.
+                // This gives exact spaced repetition: due means 'cards to skip'. e.g. due=3 -> after showing 3 other cards it becomes due=0.
+                // reschedule: after answering we set its new due: hard=3, not sure=7, easy=25.
+
+                // reinsert current item with new delay (due = delayCards)
+                currentItem.due = delayCards;   // number of cards to skip before showing again
+                this.queue.push(currentItem);
+
+                // after pushing, we need to ensure the next card is at index 0 with due=0.
+                // we'll call a function to find next due=0 card.
+                // set currentIndex = 0 and then shift the queue until front has due 0? But we shouldn't mutate order arbitrarily.
+                // We'll keep queue as array, and use the method described: getNextCardByRotating.
+                // we won't use currentIndex, we'll just always work with first element.
+                // I'll refactor: no currentIndex, use queue[0] as current.
+            }
+        }
+
+        // ----- main app state -----
+        let queue = [];               // array of { idx, due }
+        let directionJpToEn = true;   // true: show japanese, false: show english
+        let currentCard = null;        // { idx, due } extracted from queue after rotation
+        let answerVisible = false;
+
+        // DOM elements
+        const directionLabel = document.getElementById('directionLabel');
+        const questionField = document.getElementById('questionField');
+        const answerRevealDiv = document.getElementById('answerReveal');
+        const viewAnswerBtn = document.getElementById('viewAnswerBtn');
+        const answerMeaning = document.getElementById('answerMeaning');
+        const sampleJp = document.getElementById('sampleJp');
+        const sampleEn = document.getElementById('sampleEn');
+        const hardBtn = document.getElementById('hardBtn');
+        const notsureBtn = document.getElementById('notsureBtn');
+        const easyBtn = document.getElementById('easyBtn');
+        const toggleBtn = document.getElementById('directionToggle');
+        const wordCounter = document.getElementById('wordCounter');
+
+        // helper to get front card using rotation (due skip algorithm)
+        function rotateToNextDue() {
+            if (queue.length === 0) return null;
+            // find first card with due === 0 by rotating the queue
+            while (queue.length > 0 && queue[0].due !== 0) {
+                // decrement due and move to back
+                const front = queue.shift();
+                front.due -= 1;
+                // safety: due could become negative? if due was 0 we wouldn't be here. but due can become -1? no, only positive.
+                queue.push(front);
+            }
+            if (queue.length === 0) return null;
+            // now queue[0].due === 0
+            return queue[0];
+        }
+
+        // Update UI from currentCard
+        function refreshDisplay() {
+            if (!currentCard) {
+                // try rotate again maybe empty
+                currentCard = rotateToNextDue();
+                if (!currentCard) {
+                    questionField.innerText = "✨ おわり！ ✨";
+                    answerRevealDiv.classList.add('hidden');
+                    viewAnswerBtn.classList.add('hidden');
+                    wordCounter.innerText = `単語: 0 / ${vocabData.length}`;
+                    return;
+                }
+            }
+
+            const vocab = vocabData[currentCard.idx];
+            // set question based on direction
+            if (directionJpToEn) {
+                questionField.innerText = vocab.jp;
+            } else {
+                questionField.innerText = vocab.en;
+            }
+
+            // fill answer fields (always both languages)
+            answerMeaning.innerText = directionJpToEn ? vocab.en : vocab.jp;   // show the opposite
+            sampleJp.innerText = vocab.sampleJp;
+            sampleEn.innerText = `📘 ${vocab.sampleEn}`;
+
+            // update counter
+            const dueCount = queue.filter(c => c.due === 0).length;
+            wordCounter.innerText = `単語: ${dueCount} / ${vocabData.length} 準備中`;
+
+            // manage visibility
+            if (answerVisible) {
+                answerRevealDiv.classList.remove('hidden');
+                viewAnswerBtn.classList.add('hidden');
+            } else {
+                answerRevealDiv.classList.add('hidden');
+                viewAnswerBtn.classList.remove('hidden');
+            }
+        }
+
+        // After selecting difficulty: reschedule and get next card
+        function handleDifficulty(interval) {
+            if (!currentCard) return;
+
+            // remove front card (current) from queue (it's at index 0)
+            queue.shift();  // removes currentCard (due was 0)
+
+            // reinsert with new due (interval means number of cards to skip)
+            // but we want: hard=3 -> appears after 3 cards; so due = interval
+            const newDue = interval;   // 3,7,25
+            queue.push({ idx: currentCard.idx, due: newDue });
+
+            // rotate to get next due=0
+            currentCard = rotateToNextDue();
+            answerVisible = false;   // hide answer for next card
+            refreshDisplay();
+        }
+
+        // event listeners
+        viewAnswerBtn.addEventListener('click', () => {
+            if (!currentCard) return;
+            answerVisible = true;
+            refreshDisplay();
+        });
+
+        hardBtn.addEventListener('click', () => handleDifficulty(3));
+        notsureBtn.addEventListener('click', () => handleDifficulty(7));
+        easyBtn.addEventListener('click', () => handleDifficulty(25));
+
+        toggleBtn.addEventListener('click', () => {
+            directionJpToEn = !directionJpToEn;
+            directionLabel.innerText = directionJpToEn ? '日本語 → English' : 'English → 日本語';
+            // re-show current card with new language
+            refreshDisplay();
+        });
+
+        // initialize queue: all words due=0, random order
+        function initQueue() {
+            const indices = Array.from({ length: vocabData.length }, (_, i) => i);
+            // shuffle
+            for (let i = indices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indices[i], indices[j]] = [indices[j], indices[i]];
+            }
+            queue = indices.map(idx => ({ idx, due: 0 }));
+            currentCard = rotateToNextDue();  // after possible rotation, first due=0
+            answerVisible = false;
+            refreshDisplay();
+        }
+
+        initQueue();
+
+        // optional: restart if empty but we can also just display finished.
+        // For extra: if queue becomes all due>0, rotateToNextDue will return null, display finished.
+        // Edge: if no due=0 left but cards exist: rotateToNextDue will keep reducing due until one becomes 0 eventually.
+        // That works. 
+        // But if all due are positive, rotate loop will eventually bring one to 0 (due decreased each pass). correct.
+        // So no need extra step.
+
+    })();
+</script>
+</body>
+</html>
